@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actividad 03 - DOM, eventos y formularios</title>
+  <style>
+    :root {
+      --rosa: #ff2e97;
+      --celeste: #00f0ff;
+      --fondo: #07070c;
+      --tarjeta: #12121c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 40px 20px 60px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #ececf5;
+      background-color: var(--fondo);
+      
+      background-image:
+        radial-gradient(1.5px 1.5px at 30px 40px, #fff, transparent),
+        radial-gradient(1px 1px at 120px 90px, #ffffffcc, transparent),
+        radial-gradient(2px 2px at 190px 30px, var(--rosa), transparent),
+        radial-gradient(1px 1px at 70px 150px, var(--celeste), transparent),
+        radial-gradient(1.5px 1.5px at 160px 170px, #fff, transparent),
+        radial-gradient(ellipse at 50% 0%, rgba(255, 46, 151, 0.18), transparent 60%);
+      background-size: 200px 200px, 200px 200px, 200px 200px, 200px 200px, 200px 200px, 100% 100%;
+      background-repeat: repeat, repeat, repeat, repeat, repeat, no-repeat;
+      overflow-x: hidden;
+    }
+    .patita {
+      position: fixed;
+      font-size: 64px;
+      opacity: 0.07;
+      pointer-events: none;
+    }
+    .p1 { top: 90px; left: 3%; transform: rotate(-20deg); }
+    .p2 { bottom: 40px; right: 4%; transform: rotate(25deg); }
+    .contenedor { max-width: 1000px; margin: 0 auto; position: relative; }
+
+    header { text-align: center; margin-bottom: 28px; }
+    h1 {
+      margin: 0;
+      font-size: 40px;
+      letter-spacing: 3px;
+      color: #fff;
+      text-shadow: 0 0 10px var(--rosa), 0 0 28px var(--rosa);
+    }
+    .subtitulo { margin: 8px 0 0; color: #a8a8c0; }
+    .estrella { color: var(--rosa); }
+
+    /* ---------- Buscador ---------- */
+    .buscador { position: relative; max-width: 520px; margin: 0 auto 34px; }
+    .buscador span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); }
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #3a2a40;
+      border-radius: 12px;
+      background: #0e0e17;
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      transition: 0.2s;
+    }
+    #buscador { padding-left: 46px; border-radius: 999px; border-color: var(--rosa); }
+    input:focus { outline: none; border-color: var(--rosa); box-shadow: 0 0 14px rgba(255, 46, 151, 0.55); }
+    input.invalido { border-color: #ff4d4d; box-shadow: 0 0 10px rgba(255, 77, 77, 0.5); }
+
+    /* ---------- Carrusel ---------- */
+    .carrusel { position: relative; margin: 0 -10px 46px; }
+    .pista {
+      display: flex;
+      gap: 22px;
+      padding: 26px 20px 22px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+    .pista::-webkit-scrollbar { display: none; }
+    .flecha {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid var(--rosa);
+      background: #0b0b12;
+      color: var(--rosa);
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(255, 46, 151, 0.6);
+      transition: 0.2s;
+    }
+    .flecha:hover { background: var(--rosa); color: #07070c; }
+    #anterior { left: -12px; }
+    #siguiente { right: -12px; }
+
+    /* ---------- Tarjetas ---------- */
+    .card {
+      position: relative;
+      flex: 0 0 250px;
+      scroll-snap-align: center;
+      padding: 22px 20px;
+      background: linear-gradient(160deg, #1a1226 0%, var(--tarjeta) 55%);
+      border: 1px solid var(--rosa);
+      border-radius: 20px;
+      box-shadow: 0 0 18px rgba(255, 46, 151, 0.3);
+      isolation: isolate;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .card:hover { transform: translateY(-8px); box-shadow: 0 0 28px rgba(255, 46, 151, 0.7); }
+    
+    .card::before, .card::after {
+      content: "";
+      position: absolute;
+      top: -13px;
+      width: 34px;
+      height: 15px;
+      background: var(--rosa);
+      clip-path: polygon(0 100%, 50% 0, 100% 100%);
+      z-index: -1;
+    }
+    .card::before { left: 22px; }
+    .card::after { right: 22px; }
+    .cara { font-size: 40px; line-height: 1; margin-bottom: 10px; filter: drop-shadow(0 0 8px rgba(255, 46, 151, 0.8)); }
+    .card h3 { margin: 0 0 4px; font-size: 20px; color: #fff; }
+    .categoria { margin: 0; color: #a8a8c0; font-size: 13px; }
+    .precio { margin: 14px 0; font-size: 30px; font-weight: 700; color: var(--rosa); text-shadow: 0 0 10px rgba(255, 46, 151, 0.6); }
+    .estado {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 1px solid var(--celeste);
+      border-radius: 999px;
+      color: var(--celeste);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    .estrellitas { position: absolute; top: 14px; right: 16px; color: var(--rosa); letter-spacing: 3px; font-size: 14px; }
+    .inactivo { opacity: 0.55; }
+    .inactivo .estado { border-color: #ff6b6b; color: #ff6b6b; }
+
+    /* ---------- Formulario ---------- */
+    form {
+      padding: 24px;
+      border: 1px solid #3a2a40;
+      border-radius: 20px;
+      background: rgba(18, 18, 28, 0.85);
+    }
+    h2 { margin: 0 0 16px; font-size: 20px; color: var(--celeste); }
+    .campos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    button.enviar {
+      margin-top: 18px;
+      padding: 13px 26px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--rosa);
+      color: #07070c;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(255, 46, 151, 0.7);
+      transition: 0.2s;
+    }
+    button.enviar:hover { transform: scale(1.05); }
+    .error { min-height: 22px; margin: 12px 0 0; color: #ff6b6b; }
+    .error.ok { color: var(--celeste); }
+    .sin-resultados { padding: 30px; text-align: center; color: #a8a8c0; width: 100%; }
+
+    @media (max-width: 640px) {
+      .campos { grid-template-columns: 1fr; }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <span class="patita p1">🐾</span>
+  <span class="patita p2">🐾</span>
+
+  <div class="contenedor">
+    <header>
+      <h1>🐱 CAT ACADEMY</h1>
+      <p class="subtitulo"><span class="estrella">✦</span> Catálogo de cursos <span class="estrella">✦</span></p>
+    </header>
+
+    <div class="buscador">
+      <span>🔎</span>
+      <input id="buscador" type="search" placeholder="Buscar curso...">
+    </div>
+
+    <div class="carrusel">
+      <button class="flecha" id="anterior" aria-label="Anterior">❮</button>
+      <!-- Esta pista queda VACÍA: las tarjetas las crea app.js -->
+      <div class="pista" id="tarjetas"></div>
+      <button class="flecha" id="siguiente" aria-label="Siguiente">❯</button>
+    </div>
+
+    <form id="formulario" novalidate>
+      <h2>🐾 Agregar un curso</h2>
+      <div class="campos">
+        <input id="nombre" type="text" placeholder="Nombre del curso">
+        <input id="categoria" type="text" placeholder="Categoría">
+        <input id="precio" type="number" placeholder="Precio (Bs)">
+      </div>
+      <button class="enviar" type="submit">Agregar curso ✦</button>
+      <p id="mensaje" class="error"></p>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
